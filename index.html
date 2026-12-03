@@ -209,6 +209,23 @@
                     </div>
                 </div>
 
+                <!-- CASILLA 6: VÍDEOS -->
+                <div onclick="openVideosModal()" class="group relative bg-white rounded-2xl p-6 sm:p-8 shadow-sm hover:shadow-xl border border-slate-200/80 hover:border-rose-500 transition-all duration-300 cursor-pointer flex flex-col justify-between hover:-translate-y-1">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mb-6 group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-rose-600 transition-colors">Vídeos</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                            Vídeos tutoriales del servicio técnico y de YouTube, filtrables por producto, con enlace para copiar.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center text-sm font-semibold text-rose-600 group-hover:text-rose-700">
+                        <span>Ver Vídeos</span>
+                        <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -389,6 +406,58 @@
                         <button onclick="copyConformidadText(this)" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold shadow-lg shadow-amber-500/25 transition-all text-center flex items-center justify-center gap-2.5">
                             <i class="fa-regular fa-copy text-lg"></i>
                             <span>Copiar Conformidad</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA VÍDEOS -->
+        <div id="videos-view" class="hidden fade-in max-w-5xl mx-auto w-full">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-rose-700 to-rose-600 px-6 sm:px-8 py-6 text-white flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                            <i class="fa-solid fa-circle-play text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold">Vídeos</h2>
+                            <p class="text-rose-100 text-xs sm:text-sm">Tutoriales del servicio técnico y de YouTube</p>
+                        </div>
+                    </div>
+                    <button onclick="closeVideosModal()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full w-9 h-9 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-8 space-y-5 bg-slate-50/50">
+
+                    <!-- Filtros -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="videos-search" type="search" oninput="renderVideos()" placeholder="Buscar vídeo…" class="w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg pl-9 pr-3 py-2 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none">
+                        </div>
+                        <div class="relative">
+                            <select id="videos-producto" onchange="renderVideos()" class="w-full sm:w-auto appearance-none bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg pl-3 pr-8 py-2 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 cursor-pointer outline-none">
+                                <option value="">Todos los productos</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="videos-count" class="text-xs text-slate-500"></p>
+
+                    <!-- Listado -->
+                    <div id="videos-list" class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100"></div>
+
+                    <!-- Botones -->
+                    <div class="pt-6 border-t border-slate-200 flex justify-end">
+                        <button onclick="closeVideosModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-all text-center flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left text-sm"></i>
+                            <span>Atrás</span>
                         </button>
                     </div>
 
@@ -734,6 +803,186 @@ Provincia: Madrid`;
             copyToClipboard(text, btn, origHtml);
         }
 
+        // Vídeos: servidor SAT (imotionhost.com), YouTube "Tutoriales i-motion" y otros.
+        // Producto "General" = no está claro a qué equipo corresponde.
+        const VIDEOS_PRODUCTOS = ["Shape Space", "Shape Bike", "MCI", "Traje y cableado", "Tablet y app", "Software V25", "Software 3002 (Windows)", "Software V21 (anterior)", "Pulse", "iHomeFit", "iFace", "iBodyPro", "General"];
+
+        const VIDEOS = [
+            {"t": "Ajuste de la cúpula de la bicicleta", "u": "https://imotionhost.com/videos/sat/ajuste_cupula_bike.mp4", "p": "Shape Bike", "s": "Servidor"},
+            {"t": "Ajuste de la cinta de correr", "u": "https://imotionhost.com/videos/sat/ajuste_de_la_cinta_de_correr.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Ampliación de memoria RAM", "u": "https://imotionhost.com/videos/sat/ampliar_memoria_ram.mp4", "p": "Tablet y app", "s": "Servidor"},
+            {"t": "iBodyPro (español)", "u": "https://imotionhost.com/videos/sat/BodyProESP.mp4", "p": "iBodyPro", "s": "Servidor"},
+            {"t": "iBodyPro v25", "u": "https://imotionhost.com/videos/sat/bodyprov25.mp4", "p": "iBodyPro", "s": "Servidor"},
+            {"t": "Gestión de bonos", "u": "https://imotionhost.com/videos/sat/Bonos.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Gestión de bonos (administrador)", "u": "https://imotionhost.com/videos/sat/BonosAdmin.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Borrar caché", "u": "https://imotionhost.com/videos/sat/borrar_cache.mp4", "p": "Tablet y app", "s": "Servidor"},
+            {"t": "Buscar la dirección MAC en Windows", "u": "https://imotionhost.com/videos/sat/buscar_mac_windows.mp4", "p": "Software 3002 (Windows)", "s": "Servidor"},
+            {"t": "Cable interno partido", "u": "https://imotionhost.com/videos/sat/Cable_interno_partido.mp4", "p": "Traje y cableado", "s": "Servidor"},
+            {"t": "Cambiar IR", "u": "https://imotionhost.com/videos/sat/Cambiar_Ir.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Cambiar la placa de batería", "u": "https://imotionhost.com/videos/sat/cambiar_placa_bateria.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Cambiar la placa de la cinta de correr", "u": "https://imotionhost.com/videos/sat/cambiar_placa_cinta_de_correr.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Cambiar la sonda de velocidad (vídeo completo)", "u": "https://imotionhost.com/videos/sat/cambiar_sonda_de_velocidad_video_completo.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Cambiar la sonda de velocidad", "u": "https://imotionhost.com/videos/sat/cambiar_sonda_de_velocidad.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Cambiar la duración del entrenamiento", "u": "https://imotionhost.com/videos/sat/cambiar_tiempo_duracion_entrenamiento.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Cambio de batería", "u": "https://imotionhost.com/videos/sat/cambio_de_bateria.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Cambio de placa de iFace", "u": "https://imotionhost.com/videos/sat/cambio_de_placa_de_iface.mp4", "p": "iFace", "s": "Servidor"},
+            {"t": "Cambiar idioma v25", "u": "https://imotionhost.com/videos/sat/cambio_idiomav25.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Cambio de motor VACUM (inglés)", "u": "https://imotionhost.com/videos/sat/CAMBIO_MOTOR_VACUM_INGLES.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Cambio de motor VACUM (italiano)", "u": "https://imotionhost.com/videos/sat/CAMBIO_MOTOR_VACUM_ITALIANO.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Cambio de placa de control", "u": "https://imotionhost.com/videos/sat/cambio_placa_control.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Cargar MCI magnética", "u": "https://imotionhost.com/videos/sat/cargar_mci_magnetica.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Cargar MCI magnética (parte 2)", "u": "https://imotionhost.com/videos/sat/cargar_mci_magnetica_2.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Conectar MCI a un traje magnético", "u": "https://imotionhost.com/videos/sat/conectar_MCI_a_un_traje_magnetico.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Conexión iHomeFit", "u": "https://imotionhost.com/videos/sat/conexion_ihomefit.mp4", "p": "iHomeFit", "s": "Servidor"},
+            {"t": "Conexión MCI", "u": "https://imotionhost.com/videos/sat/CONEXION_MCI.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Copia de seguridad: aplicación antigua a nueva Pulse", "u": "https://imotionhost.com/videos/sat/copia_de_seguridad_aplicacion_antigua_a_nueva_pulse.mp4", "p": "Pulse", "s": "Servidor"},
+            {"t": "Copia de seguridad Pulse", "u": "https://imotionhost.com/videos/sat/copia_de_seguridad_pulse.mp4", "p": "Pulse", "s": "Servidor"},
+            {"t": "Copia de seguridad v25", "u": "https://imotionhost.com/videos/sat/copia_de_seguridad_v25.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Copia de seguridad", "u": "https://imotionhost.com/videos/sat/copiaSeg.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Copia de seguridad v21 a v25", "u": "https://imotionhost.com/videos/sat/CopiaV21V25.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Crear grupo", "u": "https://imotionhost.com/videos/sat/crear_grupo.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Cronaxias", "u": "https://imotionhost.com/videos/sat/CRONAXIAS.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Descargar vídeos tutoriales Space", "u": "https://imotionhost.com/videos/sat/descargar_videos_tutoriales_space.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Desconectar imán", "u": "https://imotionhost.com/videos/sat/desconectar_iman.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Desconectar la sonda de velocidad de la cinta", "u": "https://imotionhost.com/videos/sat/desconectar_sonda_de_velocidad_cinta.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Descontar bonos", "u": "https://imotionhost.com/videos/sat/descontar_bonos.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Deshabilitar MCIs", "u": "https://imotionhost.com/videos/sat/deshabilitar_MCIs.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Firmware del monitor", "u": "https://imotionhost.com/videos/sat/firmware_monitor.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Guardar cliente Shape Space", "u": "https://imotionhost.com/videos/sat/guardar_cliente_shape_space.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Guardar clientes", "u": "https://imotionhost.com/videos/sat/guardar_clientes.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Guardar datos de un cliente v25", "u": "https://imotionhost.com/videos/sat/guardar_datos_de_un_cliente_v25.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Horas v25", "u": "https://imotionhost.com/videos/sat/horas_v25.mp4", "p": "Software V25", "s": "Servidor"},
+            {"t": "Horas", "u": "https://imotionhost.com/videos/sat/horas.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Horas 3002", "u": "https://imotionhost.com/videos/sat/horas3002.mp4", "p": "Software 3002 (Windows)", "s": "Servidor"},
+            {"t": "Jack de carga", "u": "https://imotionhost.com/videos/sat/jack_de_carga.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Logs iHomeFit (español)", "u": "https://imotionhost.com/videos/sat/logs_ihomefit_esp.mp4", "p": "iHomeFit", "s": "Servidor"},
+            {"t": "Logs", "u": "https://imotionhost.com/videos/sat/Logs.mp4", "p": "Tablet y app", "s": "Servidor"},
+            {"t": "MAGN", "u": "https://imotionhost.com/videos/sat/magn.mp4", "p": "General", "s": "Servidor"},
+            {"t": "MCInha", "u": "https://imotionhost.com/videos/sat/MCInha.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Montaje MCI magnética", "u": "https://imotionhost.com/videos/sat/montaje_mci_magnetica.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Montaje paso a paso Shape Space", "u": "https://imotionhost.com/videos/sat/MONTAJE_PASO_A_PASO_SHAPE_SPACE.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Número de serie de la cinta", "u": "https://imotionhost.com/videos/sat/numero_de_serie_cinta.mp4", "p": "Shape Space", "s": "Servidor"},
+            {"t": "Permisos de aplicación", "u": "https://imotionhost.com/videos/sat/permisos_de_aplicacion.mp4", "p": "Tablet y app", "s": "Servidor"},
+            {"t": "Pin y banana", "u": "https://imotionhost.com/videos/sat/pin_y_banana.mp4", "p": "Traje y cableado", "s": "Servidor"},
+            {"t": "Pin", "u": "https://imotionhost.com/videos/sat/pin.mp4", "p": "Traje y cableado", "s": "Servidor"},
+            {"t": "Programar placa v45", "u": "https://imotionhost.com/videos/sat/programar_placa_v45.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Programar v45 (vídeo 2)", "u": "https://imotionhost.com/videos/sat/programar_v45_video2.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Prueba de rayo", "u": "https://imotionhost.com/videos/sat/prueba_rayo.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Pulsioxímetro", "u": "https://imotionhost.com/videos/sat/Pulsiosimetro.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Reset Bluetooth de pantalla grande", "u": "https://imotionhost.com/videos/sat/reset_bluetooth_pantalla_grande.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Reset Bluetooth v2", "u": "https://imotionhost.com/videos/sat/RESET_BLUETOOTH_V2.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Reset v5", "u": "https://imotionhost.com/videos/sat/RESET_V5.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Reset v45", "u": "https://imotionhost.com/videos/sat/reset_v45.mp4", "p": "General", "s": "Servidor"},
+            {"t": "Tirar cables", "u": "https://imotionhost.com/videos/sat/tirar_cables.mp4", "p": "Traje y cableado", "s": "Servidor"},
+            {"t": "Tutorial tornillo 23", "u": "https://imotionhost.com/videos/sat/tutorialTornillo23.mp4", "p": "MCI", "s": "Servidor"},
+            {"t": "Vincular MCI 3002", "u": "https://imotionhost.com/videos/sat/vincular_MCI_3002.mp4", "p": "Software 3002 (Windows)", "s": "Servidor"},
+            {"t": "Vincular MCI", "u": "https://imotionhost.com/videos/sat/vincular_MCI.mp4", "p": "Software 3002 (Windows)", "s": "Servidor"},
+            {"t": "Lubricar la cinta de correr (Shape Space)", "u": "https://www.youtube.com/shorts/QuZpq1-BKeA", "p": "Shape Space", "s": "YouTube"},
+            {"t": "Lista de reproducción de vídeos de ayuda", "u": "https://youtube.com/playlist?list=PLetKelAQjh6qXW_TzmO-wNP5c9gGSkA6D", "p": "General", "s": "YouTube"},
+            {"t": "Tutorial descarga app y validar licencia", "u": "https://youtu.be/gQsdzSiB5SE", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Download V21 app and validate license", "u": "https://youtu.be/6IoXE6wderg", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Descarga de app y validar licencia", "u": "https://youtu.be/r4afHLXIAec", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Primeros pasos con el Bio-jacket V21", "u": "https://youtu.be/Ok7IfVBFmM4", "p": "Traje y cableado", "s": "YouTube", "l": "ES"},
+            {"t": "Cableado del Bio Jacket V21", "u": "https://youtu.be/oiTQW-TajGM", "p": "Traje y cableado", "s": "YouTube", "l": "ES"},
+            {"t": "Cambio de conector / connector replacement / remplacement du connecteur", "u": "https://youtu.be/n9NbcIN8gbI", "p": "Traje y cableado", "s": "YouTube", "l": "ES·EN·FR"},
+            {"t": "Tutorial recarga de horas", "u": "https://youtu.be/nTuFxNbOTOU", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Recharge of hours software V21", "u": "https://youtu.be/e-md2aMDORo", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Recharge de heures", "u": "https://youtu.be/Etv5j2s8akc", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Trouble shooting Bio-jacket V21", "u": "https://youtu.be/7X4mJgjXQ5Y", "p": "Traje y cableado", "s": "YouTube", "l": "ES"},
+            {"t": "Trouble shooting Bio-jacket", "u": "https://youtu.be/wTef4rPRpMQ", "p": "Traje y cableado", "s": "YouTube", "l": "EN"},
+            {"t": "Trouble shooting Bio-jacket", "u": "https://youtu.be/yCyWhlaAPUo", "p": "Traje y cableado", "s": "YouTube", "l": "FR"},
+            {"t": "Cambio batería MCI i-motion", "u": "https://youtu.be/2gfKUKOIpAA", "p": "MCI", "s": "YouTube", "l": "ES"},
+            {"t": "i-motion MCI battery replacement", "u": "https://youtu.be/42mqYR_JC5E", "p": "MCI", "s": "YouTube", "l": "EN"},
+            {"t": "Changement de batterie i-motion", "u": "https://youtu.be/F_W0QQ7vuwY", "p": "MCI", "s": "YouTube", "l": "FR"},
+            {"t": "Vincular MCI y seleccionar cliente", "u": "https://youtu.be/aoREvGREMHU", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Vincular MCI", "u": "https://youtu.be/G6pQ7HmOEHg", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Vincular MCI", "u": "https://youtu.be/NP7hdNalR7g", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Programas automáticos", "u": "https://youtu.be/5AdB0zSc3GU", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Programas automáticos", "u": "https://youtu.be/eLa5It07YYQ", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Programas automáticos", "u": "https://youtu.be/q9pxFDhRZ9E", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Creación y gestión de usuarios", "u": "https://youtu.be/bqWZnAf-icE", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Creación y gestión de usuarios", "u": "https://youtu.be/Nw5X7C51W_w", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Creación y gestión de usuarios", "u": "https://youtu.be/WAhgbeljBsk", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Creación de clientes y bonos", "u": "https://youtu.be/17MIYUV4yro", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Creación de clientes y bonos", "u": "https://youtu.be/Mo8NpE1OAmQ", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"},
+            {"t": "Creación de clientes y bonos", "u": "https://youtu.be/eAxVEtlOkUY", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Colocación Bio Jacket en usuario", "u": "https://youtu.be/PFPqIvt17oE", "p": "Traje y cableado", "s": "YouTube", "l": "ES"},
+            {"t": "Colocación Bio Jacket en usuario", "u": "https://youtu.be/Q3h_L-CDrLw", "p": "Traje y cableado", "s": "YouTube", "l": "EN"},
+            {"t": "Colocación Bio Jacket en usuario", "u": "https://youtu.be/hOmOG2SHqdQ", "p": "Traje y cableado", "s": "YouTube", "l": "FR"},
+            {"t": "Calibrage de l'équipement", "u": "https://youtu.be/6jmB4p2suVk", "p": "Software V21 (anterior)", "s": "YouTube", "l": "FR"},
+            {"t": "Calibration of equipment", "u": "https://youtu.be/isfosxLEFHc", "p": "Software V21 (anterior)", "s": "YouTube", "l": "EN"},
+            {"t": "Calibración del equipo", "u": "https://youtu.be/uhMpeIlwlDM", "p": "Software V21 (anterior)", "s": "YouTube", "l": "ES"}
+        ];
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function initVideos() {
+            const select = document.getElementById('videos-producto');
+            VIDEOS_PRODUCTOS.forEach(p => {
+                const n = VIDEOS.filter(v => v.p === p).length;
+                if (!n) return;
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = `${p} (${n})`;
+                select.appendChild(opt);
+            });
+            renderVideos();
+        }
+
+        function renderVideos() {
+            const producto = document.getElementById('videos-producto').value;
+            const q = document.getElementById('videos-search').value.trim().toLowerCase()
+                .normalize('NFD').replace(/[̀-ͯ]/g, '');
+            const list = VIDEOS
+                .map((v, i) => ({ ...v, i }))
+                .filter(v => !producto || v.p === producto)
+                .filter(v => !q || `${v.t} ${v.p} ${v.s} ${v.l || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q))
+                .sort((a, b) => VIDEOS_PRODUCTOS.indexOf(a.p) - VIDEOS_PRODUCTOS.indexOf(b.p) || a.t.localeCompare(b.t, 'es'));
+
+            document.getElementById('videos-count').textContent = `${list.length} de ${VIDEOS.length} vídeos`;
+            document.getElementById('videos-list').innerHTML = list.length ? list.map(v => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-4 py-3 hover:bg-slate-50">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-800">${escapeHtml(v.t)}</p>
+                        <div class="flex flex-wrap gap-1.5 mt-1">
+                            <span class="text-[11px] font-medium bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full">${escapeHtml(v.p)}</span>
+                            <span class="text-[11px] font-medium ${v.s === 'YouTube' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-600'} px-2 py-0.5 rounded-full">
+                                <i class="${v.s === 'YouTube' ? 'fa-brands fa-youtube' : 'fa-solid fa-server'} mr-1"></i>${v.s}</span>
+                            ${v.l ? `<span class="text-[11px] font-medium bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">${escapeHtml(v.l)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:max-w-[50%] min-w-0">
+                        <a href="${escapeHtml(v.u)}" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-600 hover:text-brand-700 hover:underline truncate min-w-0" title="${escapeHtml(v.u)}">${escapeHtml(v.u)}</a>
+                        <button onclick="copyVideoLink(this, ${v.i})" class="shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i><span>Copiar enlace</span>
+                        </button>
+                    </div>
+                </div>`).join('')
+                : '<p class="px-4 py-6 text-sm text-slate-500 text-center">No hay vídeos con ese filtro.</p>';
+        }
+
+        function copyVideoLink(btn, i) {
+            const origHtml = btn.innerHTML;
+            copyToClipboard(VIDEOS[i].u, btn, origHtml);
+        }
+
+        function openVideosModal() {
+            document.getElementById('main-view').classList.add('hidden');
+            document.getElementById('videos-view').classList.remove('hidden');
+            document.getElementById('cif-view').classList.add('hidden');
+            document.getElementById('contact-view').classList.add('hidden');
+            document.getElementById('conformidad-view').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeVideosModal() {
+            document.getElementById('videos-view').classList.add('hidden');
+            document.getElementById('main-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         let toastTimeout;
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -752,6 +1001,7 @@ Provincia: Madrid`;
             updateInstalacionesText();
             updateAtencionText();
             updateConformidadText();
+            initVideos();
         });
     </script>
 </body>
