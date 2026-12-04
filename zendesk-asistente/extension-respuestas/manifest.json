@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Zendesk - Respuestas sugeridas",
+  "version": "1.8.2",
+  "description": "Lee la conversación del ticket abierto y propone respuestas comunes en castellano. Al pulsar, se escriben en la caja de texto. Incluye OCR local para copiar texto de imágenes.",
+  "permissions": [
+    "offscreen",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "commands": {
+    "ocr": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "OCR: seleccionar una zona de la pantalla y extraer su texto"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.zendesk.com/agent/*"
+      ],
+      "js": [
+        "respuestas.js",
+        "siguientes.js",
+        "videos.js",
+        "caracteristicas.js",
+        "modelo.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Zendesk - Exportar conversaciones",
+  "version": "1.0.0",
+  "description": "Exporta las conversaciones de los tickets de una vista de Zendesk a archivos .txt limpios, una página cada vez.",
+  "content_scripts": [
+    {
+      "matches": ["https://*.zendesk.com/agent/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
