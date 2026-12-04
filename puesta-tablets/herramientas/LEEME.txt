@@ -1,0 +1,3 @@
+Esta carpeta debe contener las platform-tools de Android (no se suben al repositorio):
+  adb.exe, AdbWinApi.dll, AdbWinUsbApi.dll, aapt.exe, libwinpthread-1.dll
+Descarga: https://developer.android.com/tools/releases/platform-tools  (aapt viene en build-tools)

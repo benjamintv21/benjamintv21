@@ -1,0 +1,25 @@
+APKs PARA INSTALAR A MANO EN LA TABLET (sin descargar nada)
+==========================================================
+Copiar esta carpeta a la tablet (USB > "Transferencia de archivos") y abrir cada .apk
+desde Files / Gestor de archivos. Si pide permiso "Instalar apps desconocidas", activarlo.
+Si sale el aviso de Play Protect: "Instalar de todos modos" / "No enviar".
+
+GENERALES (todas las tablets)
+  anydesk.apk          AnyDesk
+  adcontrol-ad1.apk    AnyDesk AD1 (plugin de control remoto; instalar despues de AnyDesk)
+  myFitPro.apk         myFitPro
+
+SEGUN MODELO
+  iMotion25.apk        Imotion25
+  IModel25.apk         imodel25
+  iShape25.apk         estetic25
+  iPhysio25.apk        physio
+  iHomeFit25.apk       homefit
+  iFace25.apk          iface
+  iShapeSport26.apk    sport
+  ElectroPilates.apk   pilates
+  ShapeSpace25.apk     Bbike
+
+Descargados el 01/12/2026 desde imotionems.es/v25 y download.anydesk.com.
+
+NOTA (repositorio): los .apk no se suben a GitHub por tamano. Usar actualizador.bat para descargarlos.

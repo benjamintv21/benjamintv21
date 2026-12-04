@@ -1,0 +1,56 @@
+PUESTA EN MARCHA DE TABLETS LENOVO Y SAMSUNG
+============================================
+La carpeta es autonoma (incluye adb y aapt en herramientas\): se puede mover o copiar a otro PC.
+Iniciar.bat detecta solo la marca de cada tablet conectada y usa el script que corresponde:
+   Lenovo  (probado en Tab TB336FU, Android 15, ZUI)          -> puesta-en-marcha-lenovo.ps1  + config-lenovo.ps1
+   Samsung (probado en Galaxy Tab A11+ SM-X230, One UI 8)      -> puesta-en-marcha-samsung.ps1 + config-samsung.ps1
+Si la marca no se reconoce, pregunta cual usar. Se pueden conectar varias tablets a la vez, aunque sean
+de marcas distintas (en ese caso pregunta preparacion e idioma una vez por marca).
+
+1) EN CADA TABLET (unico paso manual, ~1 min)
+   - Encender > idioma > Wi-Fi: "Omitir" (el script conecta a I-Motion) > cuenta Google/Samsung: "Omitir" > saltar el resto.
+   - Activar opciones de desarrollador tocando 7 veces "Numero de compilacion":
+       Lenovo:  Ajustes > Acerca de la tablet
+       Samsung: Ajustes > Informacion de la tablet > Informacion de software
+   - Activar "Depuracion USB":
+       Lenovo:  Ajustes > Sistema > Opciones de desarrollador
+       Samsung: Ajustes > Opciones de desarrollador (al final de Ajustes)
+   - Conectar al PC por USB y aceptar "Permitir siempre desde este equipo".
+
+2) EJECUTAR: doble clic en Iniciar.bat. Pregunta:
+   - PREPARACION:  0 = General,  o General + un modelo de tabla.xlsx
+   - IDIOMA:       Enter = mantener,  o Espanol / Ingles / Italiano / Frances / Aleman
+
+   GENERAL (siempre):
+     asistente sin cuenta, pantalla sin suspension ni bloqueo, % de bateria visible,
+     desinstala TODAS las apps salvo Chrome, Ajustes, Play Store, Camara y gestores de archivos (config-*.ps1: $AppsMantener),
+     Bluetooth, Wi-Fi I-Motion, instala AnyDesk (+ plugin AD1) y myFitPro y los deja en el escritorio,
+     Chrome con imotionems.es/apps y imotionems.es/sat en pestanas.
+     Solo Samsung: sin apps recientes en la barra inferior, quita el agente OMC (descargaria Clock, Notes,
+     Health, Gaming Hub... al conectar el Wi-Fi) y sus iconos grises "sin instalar" del escritorio y del menu.
+   + MODELO:
+     descarga e instala la app del modelo, la deja en el escritorio y pone su fondo
+     en pantalla de inicio y bloqueo. Si el modelo no tiene enlace solo pone el fondo.
+
+   Sin preguntas (p.ej. para varias tablets iguales):
+     powershell -ExecutionPolicy Bypass -File puesta-en-marcha.ps1 -Modelo Imotion25 -Idioma en
+     (-Modelo general, -Idioma no = mantener; idiomas: es en it fr de)
+   Forzar la marca sin detectar:  ... -Marca lenovo   o   -Marca samsung
+   Solo una tablet:               ... -Serial XXXX
+   Repetir solo algunos pasos:    ... -Solo fondo,fijar
+   Pasos: asistente, pantalla, apps, bluetooth, wifi, instalar, limpiar, fijar, fondo, accesibilidad, idioma, web
+   (accesibilidad = activa "AnyDesk AD1" en Ajustes > Accesibilidad; lista en config-*.ps1)
+   Registro por tablet en  logs\<serie>.log
+
+3) PARA ANADIR O CAMBIAR MODELOS: editar tabla.xlsx (MODELO, ENLACE, FONDO) y poner
+   la imagen en la carpeta fondos\. Lo demas (Wi-Fi, webs, apps generales) en config-lenovo.ps1
+   y config-samsung.ps1 (cambiarlo en los dos).
+   Para actualizar los APK de APKs-para-tablet: doble clic en actualizador.bat.
+
+NOTAS SAMSUNG
+   - Durante el proceso las animaciones se ponen a 0 (si no, One UI no deja leer la pantalla) y al acabar
+     se vuelven a 1 (config-samsung.ps1: $AnimacionesFinal). No tocar la tablet mientras trabaja.
+   - Puede quedar una pagina vacia a la derecha del escritorio; no molesta.
+   - Para recuperar una app quitada:  herramientas\adb shell cmd package install-existing <paquete>
+
+4) AL TERMINAR: desactivar "Depuracion USB" si no se va a volver a usar.
